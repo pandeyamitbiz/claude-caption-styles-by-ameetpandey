@@ -72,7 +72,7 @@ def _icon(kind, size, col):
 @style("glass-chip", "Frosted-glass pill with a little UI icon (toggle, play, check, spark); words fill in as spoken, key word in serif",
        "color (icon hex), pos, size", max_words=4, max_chars=22, upper=False)
 def glass_chip(img, t, line, ctx, o):
-    u, W, H = ctx["u"], ctx["W"], ctx["H"]; sz = int(52 * u * opt(o, "size", 1.0))
+    u, W, H = ctx["u"], ctx["W"], ctx["H"]; sz = int(62 * u * opt(o, "size", 1.0))
     acc = hex_rgb(o.get("color"), BRAND["volt"]); up = is_up(o, REGISTRY["glass-chip"])
 
     def make():
@@ -124,7 +124,7 @@ def glass_chip(img, t, line, ctx, o):
        "color (glow hex), size", max_words=4, max_chars=22, upper=False)
 def behind_glow(img, t, line, ctx, o):
     u, W, H = ctx["u"], ctx["W"], ctx["H"]; sz = int(60 * u * opt(o, "size", 1.0))
-    glow = hex_rgb(o.get("color"), WARM); up = is_up(o, REGISTRY["behind-glow"])
+    glow = hex_rgb(o.get("color"), (255, 150, 50)); up = is_up(o, REGISTRY["behind-glow"])
     orig = img.copy(); m = matte(orig, t, ctx); hx, htop, hw = head(orig, t, ctx)
 
     def make():
@@ -216,11 +216,10 @@ def orbit_ring(img, t, line, ctx, o):
     cx, cy = hx, htop + hw * 1.55; rx, ry = 0.40 * W, 0.055 * H
     ein, eout = entry(t, line, 0.25, 0.15)
     rot = math.radians(opt(o, "speed", 50.0) * (t - line["s"])) + math.pi * 0.35
-    n = len(g_n); step = 2 * math.pi / max(n, 26)
-    back, front = [], []
+    back, front = [], []; th = rot
     for j, (wi, p) in enumerate(g_n):
+        th -= p.shape[1] * 1.0 / rx  # glyphs follow each other by their own width
         if wi > k: continue
-        th = rot - j * step
         x, y = cx + rx * math.cos(th), cy + ry * math.sin(th)
         depth = (math.sin(th) + 1) / 2  # 0 back, 1 front
         q = transform(g_a[j][1] if wi == k else p, lerp(0.62, 1.1, depth),
@@ -321,20 +320,17 @@ def contour_run(img, t, line, ctx, o):
     orig = img.copy(); m = matte(orig, t, ctx)
     if m is None: return img
     st = ctx["state"]
-    small = cv2.resize(m, (W // 4, H // 4)); small = cv2.GaussianBlur(small, (0, 0), 3)
-    grow = cv2.dilate((small > 0.5).astype(np.uint8), np.ones((max(3, int(9 * u)),) * 2, np.uint8))
-    cs, _ = cv2.findContours(grow, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
-    if not cs: return img
-    c = max(cs, key=cv2.contourArea)[:, 0, :].astype(np.float32) * 4
-    # keep the upper outline (shoulder, over the head, shoulder), left to right
-    ylim = np.percentile(c[:, 1], 55); idx = np.where(c[:, 1] < ylim)[0]
-    if len(idx) < 10: return img
-    seg = c[idx]; i0 = int(np.argmin(seg[:, 0])); seg = np.roll(seg, -i0, axis=0)
-    if seg[len(seg) // 4][1] > seg[0][1] + 5: seg = seg[::-1]
-    i1 = int(np.argmax(seg[:, 0])); seg = seg[: i1 + 1]
-    k_ = max(3, len(seg) // 60); seg = cv2.blur(seg.reshape(-1, 1, 2), (1, k_ * 2 + 1)).reshape(-1, 2)[::k_]
+    # the person's skyline: for each column, the topmost person pixel (shoulder, head, shoulder)
+    s4 = 4; small = cv2.GaussianBlur(cv2.resize(m, (W // s4, H // s4)), (0, 0), 2) > 0.5
+    has = small.any(0); top = np.where(has, small.argmax(0), small.shape[0]).astype(np.float32)
+    cols = np.where(has & (top < small.shape[0] * 0.62))[0]
+    if len(cols) < 10: return img
+    xs = np.arange(cols[0], cols[-1] + 1); ys = np.interp(xs, cols, top[cols])
+    ys = cv2.GaussianBlur(ys.reshape(1, -1).astype(np.float32), (0, 0), 3).ravel()
+    n_pts = 64; sel = np.linspace(0, len(xs) - 1, n_pts).astype(int)
+    seg = np.stack([xs[sel] * s4, ys[sel] * s4 - 14 * u], 1).astype(np.float32)
     prev = st.get("_cr")
-    if prev is not None and len(prev) == len(seg): seg = prev * 0.7 + seg * 0.3
+    if prev is not None and prev.shape == seg.shape: seg = prev * 0.7 + seg * 0.3
     st["_cr"] = seg
     ein, eout = entry(t, line, 0.25, 0.15)
     lay = blank(W, H); im, d = draw_on(lay)
@@ -349,7 +345,7 @@ def contour_run(img, t, line, ctx, o):
         for i, w in enumerate(line["words"]) for ch in shown(w["w"], up) + " "])
     path = seg - np.array([0, 34 * u], np.float32)  # just outside the line
     vis = [p for i, p in gl if i <= k]
-    total = sum(p.shape[1] * 0.78 for p in gl)
+    total = sum(p.shape[1] * 0.78 for _, p in gl)
     seg_len = float(np.hypot(*np.diff(path, axis=0).T).sum())
     _chars_on_path(out, path, vis, (seg_len - total) / 2, 0, eout)
     return out

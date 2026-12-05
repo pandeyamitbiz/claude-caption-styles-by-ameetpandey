@@ -23,13 +23,14 @@ def main():
     ap.add_argument("--only", default=""); ap.add_argument("--width", type=int, default=540)
     ap.add_argument("--from", dest="t0", type=float, default=0.8); ap.add_argument("--to", dest="t1", type=float, default=6.9)
     ap.add_argument("--sheet-at", type=float, default=5.35); ap.add_argument("--out", default="out/previews")
+    ap.add_argument("--keep", action="store_true", help="reuse previews already rendered")
     a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
     ws = W.load(a.words or os.path.splitext(a.src)[0] + ".words.json")
     names = [n for n in REGISTRY if not a.only or n in a.only.split(",")]
     clips, thumbs = [], []
     for n in names:
         dst = os.path.join(a.out, f"{n}.mp4"); print("render", n)
-        render(a.src, dst, captioner(n, ws), width=a.width, t0=a.t0, t1=a.t1, fps=30, crf=22, log=None, extra=label(n))
+        if not (a.keep and os.path.exists(dst)): render(a.src, dst, captioner(n, ws), width=a.width, t0=a.t0, t1=a.t1, fps=30, crf=22, log=None, extra=label(n))
         clips.append(dst)
         cap = cv2.VideoCapture(dst); cap.set(cv2.CAP_PROP_POS_MSEC, (a.sheet_at - a.t0) * 1000)
         ok, fr = cap.read(); cap.release()

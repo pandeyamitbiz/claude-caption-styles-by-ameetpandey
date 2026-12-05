@@ -1,6 +1,6 @@
 ---
 name: ameetcaps
-description: ameetbuilds animated caption styles for vertical talking-head reels, timed to every spoken word - volt-box (yellow box jumps word to word), terminal-log (words type out in a terminal card), blueprint-tag (blueprint grid tag with measured words), hazard-strip (caution-tape strip), stamp-word (one word at a time, rubber-stamp slam), glow-read (sentence lights up word by word), scale-stack (stacked block of words), and high-motion wave-pop (letters spring up), mask-rise (words rise from behind a line), focus-pull (blur to sharp), slice-swap (halves slide in), gradient-flow (moving gradient on the spoken word), depth-zoom (fly in, rush past) and glitch-in (RGB glitch). Use when the user wants captions, subtitles or animated text on a reel or short, or says "ameetcaps", "add captions", "caption style".
+description: ameetbuilds animated caption styles for vertical talking-head reels, timed to every spoken word - volt-box (yellow box jumps word to word), terminal-log (words type out in a terminal card), blueprint-tag (blueprint grid tag with measured words), hazard-strip (caution-tape strip), stamp-word (one word at a time, rubber-stamp slam), glow-read (sentence lights up word by word), scale-stack (stacked block of words), and high-motion wave-pop (letters spring up), mask-rise (words rise from behind a line), focus-pull (blur to sharp), slice-swap (halves slide in), gradient-flow (moving gradient on the spoken word), depth-zoom (fly in, rush past), glitch-in (RGB glitch), and depth/wall looks glass-chip (frosted glass pill), behind-glow (glowing serif behind the head), wall-print (text on the wall), orbit-ring (words circle the speaker), neon-tube (neon sign on the wall), titan-word (giant word behind), contour-run (words run along the outline), serif-duo (sans + italic serif) and drop-bounce. Use when the user wants captions, subtitles or animated text on a reel or short, or says "ameetcaps", "add captions", "caption style".
 ---
 
 # ameetcaps (by ameetbuilds)
@@ -12,6 +12,8 @@ Engine: Python (numpy, opencv-python, pillow) + ffmpeg. Code lives next to this 
 - `ffmpeg -version` works, and `python -c "import numpy, cv2, PIL"` works. If not: `pip install -r requirements.txt`.
 - Word timings need faster-whisper (preferred, models cached in `~/.cache/huggingface`) or openai-whisper.
   Do not install or repair Python environments without asking the user.
+
+- Behind-the-speaker styles need `modnet.onnx` in `models/` (or `AMEETCAPS_MATTE`). Without it they draw in front: say so.
 
 ## 2. Get the words
 1. `python words.py IN.mp4` writes `IN.words.json` and prints every word with its time.

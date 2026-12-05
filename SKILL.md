@@ -13,7 +13,7 @@ Engine: Python (numpy, opencv-python, pillow) + ffmpeg. Code lives next to this 
 - Word timings need faster-whisper (preferred, models cached in `~/.cache/huggingface`) or openai-whisper.
   Do not install or repair Python environments without asking the user.
 
-- Behind-the-speaker styles need `modnet.onnx` in `models/` (or `AMEETCAPS_MATTE`). Without it they draw in front: say so.
+- Behind-the-speaker styles use `models/modnet.onnx` (bundled; or `AMEETCAPS_MATTE`). If it is missing they draw in front: say so.
 
 ## 2. Get the words
 1. `python words.py IN.mp4` writes `IN.words.json` and prints every word with its time.

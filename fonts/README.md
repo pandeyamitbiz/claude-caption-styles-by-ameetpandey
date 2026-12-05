@@ -1,5 +1,10 @@
-# Fonts (optional)
+# Fonts
 
-ameetcaps uses Windows system fonts by default (Segoe UI Black, Segoe UI, Consolas, Georgia).
-To use a brand font, drop the .ttf here with its license file (for example Anton-Regular.ttf + OFL.txt
-from Google Fonts). See FONT_ROLES in ameetcaps/core.py for the names it looks for.
+Bundled, from Google Fonts, under the SIL Open Font License 1.1 (licence texts in `OFL-*.txt`):
+- `Anton-Regular.ttf` (display caps)
+- `Inter-Variable.ttf` (bold and body text)
+- `JetBrainsMono-Variable.ttf` (mono)
+- `PlayfairDisplay-Italic-Variable.ttf` (italic serif)
+
+If a file is missing, ameetcaps falls back to system fonts (Segoe UI, Consolas, Georgia, DejaVu).
+See FONT_ROLES in ameetcaps/core.py.

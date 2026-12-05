@@ -58,20 +58,25 @@ FONT_DIRS = [os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "fon
              os.path.expandvars(r"%WINDIR%\Fonts"), "/usr/share/fonts", "/Library/Fonts"]
 FONT_ROLES = {  # role -> candidates (first found wins). Drop OFL fonts in caption-styles/fonts to override.
     "display": ["Anton-Regular.ttf", "seguibl.ttf", "impact.ttf"],
-    "bold": ["Inter-Bold.ttf", "segoeuib.ttf", "arialbd.ttf"],
-    "body": ["Inter-Regular.ttf", "segoeui.ttf", "arial.ttf"],
-    "mono": ["JetBrainsMono-Bold.ttf", "consolab.ttf", "cour.ttf"],
-    "serif": ["PlayfairDisplay-Italic.ttf", "georgiaz.ttf", "georgiai.ttf"],
-}
+    "bold": ["Inter-Variable.ttf@Bold", "segoeuib.ttf", "arialbd.ttf", "DejaVuSans-Bold.ttf"],
+    "body": ["Inter-Variable.ttf@Regular", "segoeui.ttf", "arial.ttf", "DejaVuSans.ttf"],
+    "mono": ["JetBrainsMono-Variable.ttf@Bold", "consolab.ttf", "cour.ttf", "DejaVuSansMono-Bold.ttf"],
+    "serif": ["PlayfairDisplay-Italic-Variable.ttf@Bold Italic", "georgiaz.ttf", "georgiai.ttf"],
+}  # "file@Instance" picks a named instance of a variable font. Bundled fonts are OFL (see fonts/).
 
 
 @lru_cache(maxsize=64)
 def font(role: str, size: int) -> ImageFont.FreeTypeFont:
-    for name in FONT_ROLES.get(role, [role]):
+    for entry in FONT_ROLES.get(role, [role]):
+        name, _, inst = entry.partition("@")
         for d in FONT_DIRS:
             p = os.path.join(d, name)
             if os.path.exists(p):
-                return ImageFont.truetype(p, max(6, size))
+                f = ImageFont.truetype(p, max(6, size))
+                if inst:
+                    try: f.set_variation_by_name(inst)
+                    except (OSError, ValueError): pass
+                return f
     return ImageFont.load_default()
 
 

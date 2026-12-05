@@ -53,8 +53,8 @@ Styles marked * put the text behind you; they need the person matte model (see b
 | `drop-bounce` | Words drop from above and bounce to rest with a squash | 3 |
 
 ### Person matte (for * styles)
-Put `modnet.onnx` (MODNet portrait matting, Apache-2.0) in `models/`, or set `AMEETCAPS_MATTE` to its path.
-Without it those styles draw in front of you instead.
+`models/modnet.onnx` (MODNet portrait matting, Apache-2.0) is bundled; set `AMEETCAPS_MATTE` to use another copy.
+Without it those styles draw in front of you instead. Fonts (Anton, Inter, JetBrains Mono, Playfair Display; OFL) are bundled in `fonts/`.
 
 Common options (`--opt key=value`): `pos` (0-1 height), `size`, `color` (accent hex), `upper` (1/0), `words` (max per line), `offset` (timing nudge in seconds).
 

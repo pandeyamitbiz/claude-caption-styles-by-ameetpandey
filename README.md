@@ -27,6 +27,7 @@ All styles and options: [skills/ameetcaps/STYLES.md](skills/ameetcaps/STYLES.md)
 /plugin marketplace add pandeyamitbiz/claude-caption-styles-by-ameetpandey
 /plugin install ameetcaps@ameetbuilds-captions
 ```
+To get new styles automatically, turn on auto-update for this marketplace in `/plugin` > Marketplaces, or run `/plugin marketplace update ameetbuilds-captions` from time to time.
 Needs Python 3.10+, ffmpeg (or `pip install imageio-ffmpeg`) and, for word timings, `pip install faster-whisper`.
 
 **Claude chat, Projects and Cowork**

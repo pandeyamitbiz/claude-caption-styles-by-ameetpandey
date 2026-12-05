@@ -7,7 +7,7 @@ import argparse, os, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cv2, numpy as np
 from ameetcaps import REGISTRY, captioner, render, W
-from ameetcaps.core import BRAND, over, text_rgba
+from ameetcaps.core import BRAND, FFMPEG, over, text_rgba
 
 
 def label(name):
@@ -37,7 +37,7 @@ def main():
         if ok: thumbs.append(cv2.resize(fr, (270, int(270 * fr.shape[0] / fr.shape[1]))))
     lst = os.path.join(a.out, "_list.txt")
     with open(lst, "w") as fh: fh.writelines(f"file '{os.path.abspath(c)}'\n" for c in clips)
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-c:v", "libx264",
+    subprocess.run([FFMPEG, "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-c:v", "libx264",
                     "-crf", "23", "-pix_fmt", "yuv420p", "-c:a", "aac", os.path.join(a.out, "_montage.mp4")], check=True)
     cols = min(4, len(thumbs)); rows = [thumbs[i:i + cols] for i in range(0, len(thumbs), cols)]
     rows[-1] += [np.zeros_like(thumbs[0])] * (cols - len(rows[-1]))

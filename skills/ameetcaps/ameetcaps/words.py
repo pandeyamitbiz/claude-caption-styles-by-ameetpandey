@@ -27,7 +27,8 @@ def _clean(w):
 # ---------------------------------------------------------------- transcribe
 def _audio(path, sr=16000):
     import numpy as np
-    pcm = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-vn", "-ac", "1", "-ar", str(sr),
+    from .core import FFMPEG
+    pcm = subprocess.run([FFMPEG, "-v", "error", "-i", path, "-vn", "-ac", "1", "-ar", str(sr),
                           "-f", "s16le", "-"], capture_output=True, check=True).stdout
     return np.frombuffer(pcm, np.int16).astype(np.float32) / 32768.0
 
@@ -59,6 +60,40 @@ def transcribe(path, model="small", lang=None, log=print):
             for w in s.get("words", []):
                 words.append({"w": w["word"].strip(), "s": round(w["start"], 3), "e": round(w["end"], 3)})
     return [w for w in words if w["w"]]
+
+
+def align_text(path, text, sr=16000):
+    """No speech model? Spread a known script over the voiced parts of the audio.
+    Each word gets time in proportion to its length; pauses in the audio stay pauses."""
+    import numpy as np
+    a = _audio(path, sr); hop = sr // 50  # 20 ms frames
+    n = len(a) // hop
+    if n == 0: return []
+    rms = np.sqrt((a[: n * hop].reshape(n, hop) ** 2).mean(1))
+    thr = max(np.percentile(rms, 15) * 3, np.percentile(rms, 90) * 0.12, 1e-3)
+    on = rms > thr
+    segs, i = [], 0
+    while i < n:
+        if on[i]:
+            j = i
+            while j < n and (on[j] or (j + 8 < n and on[j:j + 8].any())): j += 1  # bridge gaps < 160 ms
+            if j - i >= 4: segs.append((i * 0.02, j * 0.02))
+            i = j
+        i += 1
+    toks = [t for t in text.split() if t.strip()]
+    if not segs or not toks: return []
+    total = sum(e - s for s, e in segs); wts = [len(_clean(t)) + 1.5 for t in toks]; W = sum(wts)
+
+    def at(v):  # voiced-time offset -> clip time
+        for s, e in segs:
+            if v <= e - s: return s + v
+            v -= e - s
+        return segs[-1][1]
+    out, acc = [], 0.0
+    for t, w in zip(toks, wts):
+        d = total * w / W
+        out.append({"w": t, "s": round(at(acc + 0.001), 3), "e": round(at(acc + d * 0.92), 3)}); acc += d
+    return out
 
 
 def load(path):

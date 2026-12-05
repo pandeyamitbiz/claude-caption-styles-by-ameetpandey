@@ -1,0 +1,5 @@
+numpy
+opencv-python-headless
+pillow
+imageio-ffmpeg
+# word timings (one of): faster-whisper or openai-whisper

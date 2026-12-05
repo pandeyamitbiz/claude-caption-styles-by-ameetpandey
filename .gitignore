@@ -1,6 +1,5 @@
-*-main/
-out/
+dist/
 __pycache__/
 *.pyc
-samples/
-*.words.json
+work/
+out/

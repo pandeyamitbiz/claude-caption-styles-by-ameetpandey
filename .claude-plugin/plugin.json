@@ -1,0 +1,19 @@
+{
+  "name": "ameetcaps",
+  "description": "23 animated caption styles for vertical talking-head reels, timed to every word, by ameetbuilds (ameetpandey.com)",
+  "version": "1.0.0",
+  "author": {
+    "name": "Ameet Pandey",
+    "url": "https://ameetpandey.com"
+  },
+  "homepage": "https://github.com/pandeyamitbiz/claude-caption-styles-by-ameetpandey",
+  "repository": "https://github.com/pandeyamitbiz/claude-caption-styles-by-ameetpandey",
+  "license": "SEE LICENSE IN LICENSE",
+  "keywords": [
+    "captions",
+    "subtitles",
+    "reels",
+    "instagram",
+    "video"
+  ]
+}

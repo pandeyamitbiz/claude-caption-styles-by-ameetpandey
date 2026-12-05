@@ -13,6 +13,21 @@ import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
+# ---------------------------------------------------------------- tools
+def _find_ffmpeg():
+    """ffmpeg on PATH, else the static build from the imageio-ffmpeg pip package (cloud sandboxes)."""
+    import shutil
+    exe = shutil.which("ffmpeg")
+    if exe: return exe
+    try:
+        import imageio_ffmpeg
+        return imageio_ffmpeg.get_ffmpeg_exe()
+    except ImportError:
+        raise SystemExit("ffmpeg not found. Install it, or: pip install imageio-ffmpeg")
+
+
+FFMPEG = _find_ffmpeg()
+
 # ---------------------------------------------------------------- brand
 BRAND = {
     "ink": (14, 14, 16),
@@ -54,14 +69,15 @@ def lerp(a, b, k):
 
 
 # ---------------------------------------------------------------- fonts
-FONT_DIRS = [os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "fonts"),
-             os.path.expandvars(r"%WINDIR%\Fonts"), "/usr/share/fonts", "/Library/Fonts"]
+FONT_DIRS = [os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "fonts"), os.path.expandvars(r"%WINDIR%\Fonts"),
+             "/usr/share/fonts/truetype/dejavu", "/usr/share/fonts/truetype/liberation", "/usr/share/fonts/TTF",
+             "/usr/share/fonts", "/Library/Fonts", "/System/Library/Fonts/Supplemental"]
 FONT_ROLES = {  # role -> candidates (first found wins). Drop OFL fonts in caption-styles/fonts to override.
-    "display": ["Anton-Regular.ttf", "seguibl.ttf", "impact.ttf"],
+    "display": ["Anton-Regular.ttf", "seguibl.ttf", "impact.ttf", "DejaVuSans-Bold.ttf"],
     "bold": ["Inter-Variable.ttf@Bold", "segoeuib.ttf", "arialbd.ttf", "DejaVuSans-Bold.ttf"],
     "body": ["Inter-Variable.ttf@Regular", "segoeui.ttf", "arial.ttf", "DejaVuSans.ttf"],
     "mono": ["JetBrainsMono-Variable.ttf@Bold", "consolab.ttf", "cour.ttf", "DejaVuSansMono-Bold.ttf"],
-    "serif": ["PlayfairDisplay-Italic-Variable.ttf@Bold Italic", "georgiaz.ttf", "georgiai.ttf"],
+    "serif": ["PlayfairDisplay-Italic-Variable.ttf@Bold Italic", "georgiaz.ttf", "georgiai.ttf", "DejaVuSerif-BoldItalic.ttf"],
 }  # "file@Instance" picks a named instance of a variable font. Bundled fonts are OFL (see fonts/).
 
 
@@ -187,6 +203,14 @@ def with_shadow(src: np.ndarray, u: float, opacity=0.55, blur=10, dy=6) -> np.nd
 
 # ---------------------------------------------------------------- video
 def probe(path):
+    """(width, height, fps, duration). ffprobe when present (handles phone rotation), else OpenCV."""
+    import shutil
+    if not shutil.which("ffprobe"):
+        cap = cv2.VideoCapture(path)
+        W, H = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)), int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
+        fps = cap.get(cv2.CAP_PROP_FPS) or 30.0; n = cap.get(cv2.CAP_PROP_FRAME_COUNT); cap.release()
+        if not W: raise SystemExit(f"cannot read video: {path}")
+        return W, H, fps, (n / fps if n > 0 else 0.0)
     out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
                           "stream=width,height,r_frame_rate:stream_side_data=rotation:format=duration",
                           "-of", "json", path], capture_output=True, text=True, check=True).stdout
@@ -207,10 +231,10 @@ def render(src, dst, draw, width=None, t0=0.0, t1=None, fps=None, crf=18, log=pr
     W = width or W0; W -= W % 2; H = int(round(H0 * W / W0)); H -= H % 2
     t1 = dur if t1 is None else min(t1, dur)
     n = int((t1 - t0) * fps)
-    dec = subprocess.Popen(["ffmpeg", "-v", "error", "-ss", f"{t0}", "-t", f"{t1 - t0}", "-i", src,
+    dec = subprocess.Popen([FFMPEG, "-v", "error", "-ss", f"{t0}", "-t", f"{t1 - t0}", "-i", src,
                             "-vf", f"scale={W}:{H},fps={fps}", "-frames:v", str(n), "-f", "rawvideo",
                             "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
-    enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
+    enc = subprocess.Popen([FFMPEG, "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
                             "-s", f"{W}x{H}", "-r", f"{fps}", "-i", "-", "-ss", f"{t0}", "-t", f"{t1 - t0}",
                             "-i", src, "-map", "0:v", "-map", "1:a?", "-c:v", "libx264", "-preset", "medium",
                             "-crf", str(crf), "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",

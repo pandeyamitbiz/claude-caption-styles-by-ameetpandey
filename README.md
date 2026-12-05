@@ -45,4 +45,4 @@ Made by Ameet Pandey (ameetbuilds). Free to use for your own videos, not for com
 - Engine: `skills/ameetcaps/ameetcaps/` (one `@style` function per style). CLI: `python skills/ameetcaps/caps.py IN.mp4 OUT.mp4 --style volt-box`.
 - Word timings: `python skills/ameetcaps/words.py IN.mp4` (or `--text "script"` without a speech model).
 - Preview every style on a clip: `python skills/ameetcaps/preview.py my.mp4`.
-- `python build_zip.py` builds `dist/ameetcaps-skill.zip` for the release. Local Claude Code link on Windows: `install-skill.ps1`.
+- After adding styles: `python build_zip.py` refreshes `STYLES.md` and builds `dist/ameetcaps-skill.zip` for the release. Local Claude Code link on Windows: `install-skill.ps1`.

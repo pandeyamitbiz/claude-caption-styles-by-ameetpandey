@@ -1,0 +1,4 @@
+numpy
+opencv-python
+pillow
+# transcription (one of): faster-whisper or openai-whisper

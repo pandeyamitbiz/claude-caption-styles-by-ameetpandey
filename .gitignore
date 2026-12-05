@@ -1,0 +1,6 @@
+*-main/
+out/
+__pycache__/
+*.pyc
+samples/
+*.words.json
